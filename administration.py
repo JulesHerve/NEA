@@ -1,5 +1,7 @@
 from database import connect_to_db
 from loginSystem import hashPassword, generateSalt
+import sqlite3
+import os
 
 def viewAccount():
     formUserName = input("Enter User Name: ")
@@ -75,93 +77,67 @@ def databaseSettings():
         backup()
 
 def backup():
-    return True
+    db_mapping = [
+        ("records.db", "records", "recordsBackup"),
+        ("users.db", "users", "usersBackup"),
+        ("settings.db", "settings", "settingsBackup"),
+        ("versions.db", "versions", "versionsBackup")
+    ]
+    con, cur = connect_to_db('backup.db')
+    try:
+        for db_file, src_table, backup_table in db_mapping:
+            if not os.path.exists(db_file):
+                print(f"Skipping: {db_file} (File not found)")
+                continue
+            cur.execute(f"DROP TABLE IF EXISTS {backup_table};")
+            con.commit()
+            src_con, src_cur = connect_to_db(db_file)
+            temp_db = f"temp_{src_table}.db"
+            temp_con = sqlite3.connect(temp_db)
+            src_con.backup(temp_con)
+            src_con.close()
+            temp_con.close()
+            cur.execute("ATTACH DATABASE ? AS temp_src;", (temp_db,))
+            cur.execute(f"CREATE TABLE {backup_table} AS SELECT * FROM temp_src.{src_table};")
+            cur.execute("DETACH DATABASE temp_src;")
+            con.commit()
+            if os.path.exists(temp_db):
+                os.remove(temp_db)                        
+    except sqlite3.Error as e:
+        print(f"\nDatabase error encountered: {e}")
+    finally:
+        con.close()
 
 def applicationSettings():
-    return True
+    con, cur = connect_to_db('settings.db')
+    cur.execute("SELECT theme, timeout, maxUploadSize FROM settings")
+    rows = cur.fetchall()
+    print(rows[0])
+    newTheme = input("Enter new Theme (Dark, Light, High Contrast): ")
+    newTimeout = int(input("Enter new session timeout (minutes): "))
+    newMaxSize = int(input("Enter New Maximum Upload Size (MB): "))
+    cur.execute("UPDATE settings SET theme = ?, timeout = ?, maxUploadSize = ?", (newTheme, newTimeout, newMaxSize))
+    con.commit()
+    con.close()
 
 def systemSettings():
-    option = int(input("Enter Option:\n 1 - HTR Model Settings\n 2 - Database Settings\n 3 - Application Settings\n"))
-    if option == 1:
-        htrModelSettings()
-    elif option == 2:
-        databaseSettings()
-    elif option == 3:
-        applicationSettings()
+    running = True
+    while running:
+        option = int(input("Enter Option:\n 1 - HTR Model Settings\n 2 - Database Settings\n 3 - Application Settings\n 4 - User Management\n"))
+        if option == 1:
+            htrModelSettings()
+            running = False
+        elif option == 2:
+            databaseSettings()
+            running = False
+        elif option == 3:
+            applicationSettings()
+            running = False
+        elif option == 4:
+            userManagement()
+            running = False
+        else:
+            running = True
 
-userManagement()
 
-'''
-import os
-import sqlite3
-
-def backup_databases(users_db, records_db, versions_db, settings_db, backup_db_path):
-    """
-    Backs up 4 separate databases into a single target database.
-    
-    If the backup database already exists, it is removed to ensure a fresh, 
-    consistent copy.
-    """
-    # 1. Clean up any existing backup file to prevent duplicate errors or stale data
-    if os.path.exists(backup_db_path):
-        os.remove(backup_db_path)
-        
-    # Mapping of target table names to their source database file paths
-    db_mapping = {
-        "users": users_db,
-        "records": records_db,
-        "versions": versions_db,
-        "settings": settings_db
-    }
-    
-    # 2. Connect directly to the main destination backup database
-    with sqlite3.connect(backup_db_path) as conn:
-        cursor = conn.cursor()
-        
-        # 3. Process each database sequentially
-        for table_name, db_path in db_mapping.items():
-            # Create a unique alias for the attached database
-            alias = f"src_{table_name}"
-            
-            try:
-                # Attach the source database file under the alias
-                cursor.execute("ATTACH DATABASE ? AS ?", (db_path, alias))
-                
-                # Copy the exact table schema (structure) into the backup
-                cursor.execute(f"""
-                    CREATE TABLE main.{table_name} AS 
-                    SELECT * FROM {alias}.{table_name} 
-                    WHERE 0
-                """)
-                
-                # Migrate all rows from the source table to the backup table
-                cursor.execute(f"INSERT INTO main.{table_name} SELECT * FROM {alias}.{table_name}")
-                
-            finally:
-                # Always detach the database when finished with it
-                cursor.execute(f"DETACH DATABASE {alias}")
-                
-        # Commit all transactions safely to disk
-        conn.commit()
-    
-    print(f"Success: Consolidated backup saved to '{backup_db_path}'")
-
-# --- Example Usage ---
-if __name__ == "__main__":
-    # Mocking setup to create sample tables and data for verification
-    for name in ["users", "records", "versions", "settings"]:
-        with sqlite3.connect(f"{name}.db") as c:
-            c.execute(f"DROP TABLE IF EXISTS {name}")
-            c.execute(f"CREATE TABLE {name} (id INTEGER PRIMARY KEY, data TEXT)")
-            c.execute(f"INSERT INTO {name} (data) VALUES ('Sample {name} info')")
-            c.commit()
-
-    # Executing the backup function
-    backup_databases(
-        users_db="users.db",
-        records_db="records.db",
-        versions_db="versions.db",
-        settings_db="settings.db",
-        backup_db_path="consolidated_backup.db"
-    )
-'''
+systemSettings()
