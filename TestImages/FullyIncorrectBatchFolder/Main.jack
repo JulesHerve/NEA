@@ -1,0 +1,60 @@
+class Main {
+    function void main() {
+        var Hangman game;
+        var char letter;
+        var boolean playing;
+
+        let game = Hangman.new();
+        let playing = true;
+
+        do Output.printString("Welcome to Hangman!");
+        do Output.println();
+        do Output.printString("Guess the secret word.");
+        do Output.println();
+
+        while (playing) {
+            do Output.println();
+
+            do Output.printString("Word: ");
+            do game.showWord();
+
+            do Output.printString("Wrong guesses: ");
+            do Output.printInt(game.getNumGuesses());
+            do Output.printString(" / 6");
+            do Output.println();
+
+            do game.showGuesses();
+
+            if (game.isWon()) {
+                let playing = false;
+            } else {
+                if (game.isLost()) {
+                    let playing = false;
+                } else {
+                    do Output.printString("Enter a letter: ");
+                    let letter = Keyboard.readChar();
+
+                    if ((letter > 96) & (letter < 123)) {
+                        let letter = letter - 32;
+                    }
+
+                    do game.guessLetter(letter);
+                }
+            }
+        }
+
+        do Output.println();
+
+        if (game.isWon()) {
+            do Output.printString("You won! Well done!");
+        } else {
+            do Output.printString("You lost! The word was: ");
+            do game.showSecretWord();
+        }
+
+        do Output.println();
+        do game.dispose();
+
+        return;
+    }
+}
