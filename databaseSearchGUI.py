@@ -1,10 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 from database import connect_to_db
-from reviewCorrectionGUI import statusText
 
-
-# ---------- logic (no widgets) ----------
 
 def calculateResults(stats):
     #stats is a list of statuses. Counts how many there are of each kind.
@@ -47,10 +44,10 @@ def getDashboard(userID, role):
         lines = lines + "Reviewed: " + str(submitted) + "\n"
     else:
         lines = lines + "Submitted: " + str(submitted) + "\n"
-    lines = lines + "✔ Approved: " + str(approved) + "\n"
-    lines = lines + "✖ Rejected: " + str(rejected) + "\n"
+    lines = lines + "Approved: " + str(approved) + "\n"
+    lines = lines + "Rejected: " + str(rejected) + "\n"
     if role != "Archivist":
-        lines = lines + "⏳ Not reviewed: " + str(notReviewed)
+        lines = lines + "Not reviewed: " + str(notReviewed)
     return lines
 
 
@@ -111,7 +108,7 @@ class SearchFrame(tk.Frame):
         self.list.delete(0, "end")
         for row in rows:
             self.ids.append(row[0])
-            self.list.insert("end", str(row[0]) + "   " + row[1] + "   " + str(row[2]) + "   " + statusText(row[3]))
+            self.list.insert("end", str(row[0]) + "   " + row[1] + "   " + str(row[2]) + "   " + row[3])
         if len(rows) == 0:
             self.list.insert("end", "No records found")
 

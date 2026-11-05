@@ -4,28 +4,8 @@ from tkinter import messagebox, simpledialog
 from PIL import Image, ImageTk
 from database import connect_to_db
 
-#Each status is shown with an icon AND a word, so it does not rely on colour
-ICONS = {"Approved": "✔", "Rejected": "✖", "Pending Review": "⏳", "Pending": "●"}
-
-def statusText(status):
-    icon = "●"
-    if status in ICONS:
-        icon = ICONS[status]
-    return icon + " " + status
-
-
-# ---------- database functions (no widgets) ----------
-
-def getDocument(documentID):
-    con, cur = connect_to_db("records.db")
-    cur.execute("SELECT documentName, filePath, transcription, documentDate, status, comments "
-                "FROM records WHERE documentID = ?", (documentID,))
-    row = cur.fetchone()
-    con.close()
-    return row
 
 def SaveFirstVersion(transcription, userID, documentName, filePath, documentDate):
-    #Stores a new record and returns its documentID
     con, cur = connect_to_db("records.db")
     cur.execute("SELECT MAX(documentID) FROM records")
     maxID = cur.fetchone()[0]
@@ -39,12 +19,19 @@ def SaveFirstVersion(transcription, userID, documentName, filePath, documentDate
     con.close()
     return documentID
 
+def getDocument(documentID):
+    con, cur = connect_to_db("records.db")
+    cur.execute("SELECT documentName, filePath, transcription, documentDate, status, comments "
+                "FROM records WHERE documentID = ?", (documentID,))
+    row = cur.fetchone()
+    con.close()
+    return row
+
 def SaveNewVersion(documentID, newText, oldText, userID):
-    #The OLD text goes into versions.db, the NEW text becomes the current transcription
     con, cur = connect_to_db("versions.db")
-    cur.execute("SELECT MAX(versionID) FROM versions")          #unique across all documents
+    cur.execute("SELECT MAX(versionID) FROM versions")   
     maxVersionID = cur.fetchone()[0]
-    cur.execute("SELECT MAX(versionNumber) FROM versions WHERE documentID = ?", (documentID,))   #1, 2, 3 for this document
+    cur.execute("SELECT MAX(versionNumber) FROM versions WHERE documentID = ?", (documentID,))  
     maxNumber = cur.fetchone()[0]
     if maxVersionID is None:
         maxVersionID = 0
@@ -133,9 +120,7 @@ class ViewerFrame(tk.Frame):
         self.searchBox.pack(side="left", padx=3)
         tk.Button(row2, text="Find next", command=self.find).pack(side="left")
 
-    # ----- scrolling both panels together
     def scrollBoth(self, action, amount, unit=None):
-        #The scrollbar calls this with ("moveto", position) or ("scroll", number, "units")
         if action == "moveto":
             self.text.yview_moveto(amount)
             self.canvas.yview_moveto(amount)
@@ -150,9 +135,7 @@ class ViewerFrame(tk.Frame):
             self.scrollBoth("scroll", 1, "units")
         return "break"
 
-    # ----- loading a document
     def refresh(self, data=None):
-        #data is [documentID, mode, back]
         if data is not None:
             self.documentID = data[0]
             self.mode = data[1]
@@ -164,7 +147,7 @@ class ViewerFrame(tk.Frame):
         self.original = text
         self.status = status
         self.title.config(text=name)
-        self.info.config(text="Date: " + str(date) + "      Status: " + statusText(status))
+        self.info.config(text="Date: " + str(date) + "      Status: " + status)
         if comment != "":
             self.comment.config(text="Archivist comment: " + comment)
         else:
@@ -356,7 +339,7 @@ class ReviewFrame(tk.Frame):
         self.list.delete(0, "end")
         for row in rows:
             self.ids.append(row[0])
-            self.list.insert("end", str(row[0]) + "   " + row[1] + "   " + str(row[2]) + "   " + statusText(row[3]))
+            self.list.insert("end", str(row[0]) + "   " + row[1] + "   " + str(row[2]) + "   " + row[3])
 
     def onDoubleClick(self, event):
         self.openSelected()
