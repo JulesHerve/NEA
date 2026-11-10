@@ -1,5 +1,5 @@
 import sqlite3
-from loginSystem import connect_to_db
+from OldFunctions.loginSystem import connect_to_db
 
 con, cur = connect_to_db('records.db')
 cur.execute("""

@@ -1,7 +1,7 @@
 import hashlib
 import random
 import tkinter as tk
-from loginSystem import connect_to_db, storeDetails
+from OldFunctions.loginSystem import connect_to_db, storeDetails
 
 def generateSalt():
     saltList = [] #initialises an empty list to store the salt numbers

@@ -1,5 +1,5 @@
 import sqlite3
-from loginSystem import connect_to_db
+from OldFunctions.loginSystem import connect_to_db
 
 htrApiUrl = "https://api.htr.com"
 authToken = "your_auth_token"

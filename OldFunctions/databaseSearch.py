@@ -1,5 +1,5 @@
 from database import connect_to_db
-from reviewCorrection import sideBySideViewer, SaveFirstVersion, SaveNewVersion
+from OldFunctions.reviewCorrection import sideBySideViewer, SaveFirstVersion, SaveNewVersion
 
 def searchFilter(userID):
     running = True #Used to control the loop

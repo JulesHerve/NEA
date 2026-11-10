@@ -1,5 +1,5 @@
 from database import connect_to_db
-from loginSystem import hashPassword, generateSalt
+from OldFunctions.loginSystem import hashPassword, generateSalt
 import sqlite3
 import os
 

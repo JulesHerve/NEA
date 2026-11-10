@@ -1,5 +1,5 @@
 import sqlite3
-from loginSystem import connect_to_db, generateSalt, hashPassword
+from OldFunctions.loginSystem import connect_to_db, generateSalt, hashPassword
 
 databasePath = "users.db"
 
